@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class WecomMessage extends Model
 {
     protected $fillable = [
+        'batch_key',
+        'batch_seq',
+        'batch_total',
+        'repeat_interval_seconds',
         'content',
         'scheduled_at',
         'queue',

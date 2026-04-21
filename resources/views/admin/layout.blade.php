@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,99 +9,97 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
-    @php
-        $nav = [
-            [
-                'label' => '消息列表',
-                'route' => 'admin.wecom-messages.index',
-                'active' => request()->routeIs('admin.wecom-messages.index') || request()->routeIs('admin.wecom-messages.show'),
-            ],
-            [
-                'label' => '投放消息',
-                'route' => 'admin.wecom-messages.create',
-                'active' => request()->routeIs('admin.wecom-messages.create'),
-            ],
-        ];
-    @endphp
+<body class="min-h-screen bg-base-200 text-base-content antialiased">
+@php
+    $nav = [
+        [
+            'label' => '消息列表',
+            'route' => 'admin.wecom-messages.index',
+            'active' => request()->routeIs('admin.wecom-messages.index') || request()->routeIs('admin.wecom-messages.show'),
+        ],
+        [
+            'label' => '投放消息',
+            'route' => 'admin.wecom-messages.create',
+            'active' => request()->routeIs('admin.wecom-messages.create'),
+        ],
+    ];
+@endphp
 
-    <div class="min-h-screen md:flex">
-        {{-- Desktop sidebar --}}
-        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:bg-white md:border-r">
-            <div class="px-5 py-5">
-                <div class="text-sm font-semibold text-slate-900">{{ config('app.name') }}</div>
-                <div class="text-xs text-slate-500 mt-0.5">通知管理面板</div>
-            </div>
-            <nav class="px-3 pb-5 space-y-1">
-                @foreach ($nav as $item)
-                    <a href="{{ route($item['route']) }}"
-                       class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition
-                       {{ $item['active'] ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <span class="font-medium">{{ $item['label'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
-            <div class="mt-auto px-5 py-4 border-t text-xs text-slate-500">
-                <div>队列：<span class="font-medium text-slate-700">{{ env('QUEUE_CONNECTION', 'database') }}</span></div>
-            </div>
-        </aside>
+    <div class="drawer lg:drawer-open">
+        <input id="admin-drawer" type="checkbox" class="drawer-toggle" />
 
-        {{-- Content --}}
-        <div class="flex-1 md:pl-64">
-            {{-- Mobile top bar --}}
-            <header class="md:hidden sticky top-0 z-10 border-b bg-white/90 backdrop-blur">
-                <div class="px-4 py-3 flex items-center justify-between">
-                    <div class="min-w-0">
-                        <div class="text-sm font-semibold truncate">{{ config('app.name') }}</div>
-                        <div class="text-xs text-slate-500 truncate">@yield('title', '后台管理')</div>
+        <div class="drawer-content">
+            {{-- Top navbar --}}
+            <div class="navbar bg-base-100 border-b sticky top-0 z-20">
+                <div class="flex-none lg:hidden">
+                    <label for="admin-drawer" class="btn btn-ghost btn-square" aria-label="打开菜单">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </label>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-semibold truncate">{{ config('app.name') }}</span>
+                        <span class="text-xs opacity-60 truncate">@yield('title', '后台管理')</span>
                     </div>
-                    <a href="{{ route('admin.wecom-messages.create') }}"
-                       class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white">
-                        新建
+                </div>
+                <div class="flex-none">
+                    <a href="{{ route('admin.wecom-messages.create') }}" class="btn btn-primary btn-sm">
+                        投放消息
                     </a>
                 </div>
-            </header>
+            </div>
 
-            <main class="mx-auto max-w-6xl px-4 py-4 sm:py-6 pb-20 md:pb-8">
-                <div class="hidden md:block mb-5">
-                    <div class="text-2xl font-semibold text-slate-900">@yield('title', '后台管理')</div>
-                    <div class="text-sm text-slate-600 mt-1">@yield('subtitle')</div>
+            <main class="max-w-6xl mx-auto p-4 lg:p-6">
+                <div class="hidden lg:block mb-5">
+                    <div class="text-2xl font-semibold">@yield('title', '后台管理')</div>
+                    <div class="text-sm opacity-70 mt-1">@yield('subtitle')</div>
                 </div>
 
-            @if (session('status'))
-                <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900 text-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+                @if (session('status'))
+                    <div class="alert alert-success mb-4">
+                        <span>{{ session('status') }}</span>
+                    </div>
+                @endif
 
-            @if ($errors->any())
-                <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-rose-900 text-sm">
-                    <div class="font-medium mb-1">表单有错误：</div>
-                    <ul class="list-disc pl-5">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+                @if ($errors->any())
+                    <div class="alert alert-error mb-4">
+                        <div>
+                            <div class="font-medium">表单有错误</div>
+                            <ul class="list-disc pl-5 text-sm mt-1">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endif
 
-            @yield('content')
+                @yield('content')
             </main>
+        </div>
 
-            {{-- Mobile bottom nav --}}
-            <nav class="md:hidden fixed bottom-0 inset-x-0 border-t bg-white">
-                <div class="grid grid-cols-2">
-                    @foreach ($nav as $item)
-                        <a href="{{ route($item['route']) }}"
-                           class="px-3 py-3 text-center text-sm font-medium
-                           {{ $item['active'] ? 'text-slate-900' : 'text-slate-600' }}">
-                            <div class="mx-auto w-fit px-3 py-1 rounded-full {{ $item['active'] ? 'bg-slate-900 text-white' : 'bg-slate-50' }}">
-                                {{ $item['label'] }}
-                            </div>
-                        </a>
-                    @endforeach
+        <div class="drawer-side z-30">
+            <label for="admin-drawer" aria-label="关闭菜单" class="drawer-overlay"></label>
+            <aside class="bg-base-100 w-72 min-h-full border-r">
+                <div class="p-5 border-b">
+                    <div class="text-lg font-semibold">{{ config('app.name') }}</div>
+                    <div class="text-sm opacity-60 mt-1">通知管理</div>
                 </div>
-            </nav>
+
+                <ul class="menu p-4 gap-1">
+                    @foreach ($nav as $item)
+                        <li>
+                            <a href="{{ route($item['route']) }}" class="{{ $item['active'] ? 'active' : '' }}">
+                                {{ $item['label'] }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div class="p-5 border-t text-sm opacity-70">
+                    <div>队列：<span class="font-medium opacity-90">{{ env('QUEUE_CONNECTION', 'database') }}</span></div>
+                </div>
+            </aside>
         </div>
     </div>
 </body>
