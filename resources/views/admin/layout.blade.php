@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', '后台管理') - {{ config('app.name') }}</title>
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @endif
+    <link rel="stylesheet" href="{{ asset('static/app.css') }}">
+    <script type="module" src="{{ asset('static/app.js') }}"></script>
 </head>
 <body class="min-h-screen bg-base-200 text-base-content antialiased">
 @php
